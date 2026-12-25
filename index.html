@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Almanca Shorts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:#000;color:#fff}
+body{font:16px/1.45 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,a{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #7ec8ff;outline-offset:2px}
+#feed{height:100%;overflow-y:scroll;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none}
+#feed::-webkit-scrollbar{display:none}
+.slide{height:100%;position:relative;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:#000}
+.media{position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,calc(100vh * 9 / 16));width:min(100%,calc(100dvh * 9 / 16));background:#111 center/cover no-repeat}
+.media iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.tap{position:absolute;inset:0;z-index:2}
+.shade{position:absolute;left:0;right:0;bottom:0;height:45%;background:linear-gradient(transparent,rgba(0,0,0,.78));pointer-events:none;z-index:3}
+.info{position:absolute;left:max(16px,env(safe-area-inset-left,0px));right:88px;bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:4;pointer-events:none}
+.ch{margin:0;font-weight:700;font-size:15px;opacity:.9}
+.ti{margin:4px 0 0;font-family:Archivo,Inter,sans-serif;font-weight:800;font-size:clamp(20px,5.4vw,26px);line-height:1.15}
+.tr{margin:6px 0 0;font-size:15px;color:#ffe08a}
+.rail{position:absolute;right:max(8px,env(safe-area-inset-right,0px));bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:4;display:flex;flex-direction:column;gap:14px;align-items:center}
+.rb{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;padding:0;font-size:13px;text-decoration:none;min-width:60px}
+.rb .b{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center}
+.rb svg{width:26px;height:26px}
+.fav svg path{fill:none;stroke:#fff;stroke-width:2}
+.fav.on svg path{fill:#ff4d6d;stroke:#ff4d6d}
+.state{position:absolute;inset:0;z-index:3;display:grid;place-items:center;pointer-events:none}
+.state svg{width:84px;height:84px;opacity:0;color:#fff}
+.paused .state svg{opacity:.85}
+.muted{position:absolute;top:calc(68px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:4;background:rgba(0,0,0,.6);border:0;border-radius:999px;padding:0 16px;min-height:44px;font-size:14px;font-weight:600;display:none;align-items:center;gap:8px;white-space:nowrap}
+.muted svg{width:20px;height:20px}
+.mute .muted{display:flex}
+.msg{position:absolute;inset:0;z-index:5;display:none;place-items:center;text-align:center;padding:24px;background:rgba(0,0,0,.75);font-weight:600}
+.err .msg{display:grid}
+.load{position:absolute;inset:0;display:grid;place-items:center;z-index:1;font-size:14px;opacity:.7}
+.playing .load{display:none}
+#top{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));z-index:6;display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none}
+#top>*{pointer-events:auto}
+.tabs{display:flex;background:rgba(0,0,0,.55);border-radius:999px;padding:3px}
+.tabs button{border:0;background:none;border-radius:999px;min-height:40px;padding:0 14px;font-weight:600;font-size:14px;opacity:.75}
+.tabs button[aria-pressed=true]{background:#fff;color:#000;opacity:1}
+.pill{background:rgba(0,0,0,.55);border-radius:999px;min-height:46px;padding:0 14px;display:flex;align-items:center;font-weight:700;font-size:14px;text-decoration:none;border:0}
+.burst{position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px 0 0 -60px;z-index:5;pointer-events:none;color:#ff4d6d;animation:pop .7s ease-out forwards}
+@keyframes pop{0%{transform:scale(.3);opacity:0}30%{transform:scale(1.1);opacity:.95}100%{transform:scale(1.35);opacity:0}}
+.empty{display:grid;place-items:center;text-align:center;padding:24px}
+.empty h2{font-family:Archivo,Inter,sans-serif;font-size:28px;margin:0 0 8px}
+.empty p{margin:0;opacity:.8;max-width:30ch}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:rgba(20,20,24,.9);padding:10px 16px;border-radius:12px;font-size:14px;z-index:20;max-width:calc(100% - 32px);text-align:center}
+#toast[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){.burst{display:none}}
+</style>
+</head>
+<body>
+<div id="top">
+  <div class="tabs" role="group" aria-label="Görünüm">
+    <button data-v="all" aria-pressed="true">Hepsi</button>
+    <button data-v="fav" aria-pressed="false">Kaydedilenler</button>
+  </div>
+  <span class="pill" id="cnt">Bugün 0</span>
+</div>
+<main id="feed" aria-label="Almanca kısa videolar"></main>
+<div id="toast" hidden></div>
+<script src="videos.js"></script>
+<script src="config.js"></script>
+<script>
+{
+const C=window.ALMANCA_CONFIG||{};
+let list=(window.VIDEOS||[]).map(([id,ch,ti,tr])=>({id,ch,ti,tr}));
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const okId=id=>/^[A-Za-z0-9_-]{11}$/.test(id);
+const store={get(k,d){try{const v=localStorage.getItem('shorts_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('shorts_'+k,JSON.stringify(v))}catch(e){}}};
+const fav=new Set(store.get('fav',[])),seen=new Set(store.get('seen',[])),bad=new Set(store.get('bad',[]));
+const dkey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+let day=store.get('day',{d:dkey(),n:0});if(day.d!==dkey())day={d:dkey(),n:0};
+const count=()=>{$('#cnt').textContent='Bugün '+day.n};
+
+const IC={
+heart:'<svg viewBox="0 0 24 24"><path d="M12 20.3s-7.4-4.5-9.6-9C.9 8.2 2.8 4.3 6.6 4.3c2.2 0 3.6 1.2 5.4 3.2 1.8-2 3.2-3.2 5.4-3.2 3.8 0 5.7 3.9 4.2 7-2.2 4.5-9.6 9-9.6 9z" stroke-linejoin="round"/></svg>',
+on:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M3.5 9.2v5.6h3.8l4.9 4.1V5.1L7.3 9.2z"/><path d="M15.5 8.7a4.6 4.6 0 0 1 0 6.6M18.3 6a8.4 8.4 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+off:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M3.5 9.2v5.6h3.8l4.9 4.1V5.1L7.3 9.2z"/><path d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+yt:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M21.6 7.2a2.6 2.6 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.6 2.6 0 0 0 2.4 7.2 27 27 0 0 0 2 12a27 27 0 0 0 .4 4.8 2.6 2.6 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.6 2.6 0 0 0 1.8-1.8A27 27 0 0 0 22 12a27 27 0 0 0-.4-4.8zM10 15V9l5.2 3z"/></svg>',
+play:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.5v13l10.5-6.5z"/></svg>'
+};
+
+/* ---------- akış ---------- */
+const feed=$('#feed');
+let view='all',queue=[],shown=[],cur=null,player=null,soundOn=false,apiReady=false,seenT=0;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pool=()=>list.filter(v=>okId(v.id)&&!bad.has(v.id)&&(view==='all'||fav.has(v.id)));
+function refill(){
+  const p=pool();if(!p.length)return false;
+  const recent=new Set(shown.slice(-6).map(v=>v.id));
+  let q=shuffle(p.filter(v=>!seen.has(v.id))).concat(shuffle(p.filter(v=>seen.has(v.id))));
+  if(p.length>8)q=q.filter(v=>!recent.has(v.id)).concat(q.filter(v=>recent.has(v.id)));
+  queue.push(...q);return true;
+}
+function slide(v,k){
+  return `<section class="slide mute" data-k="${k}">
+  <div class="media" style="background-image:url('https://i.ytimg.com/vi/${v.id}/hqdefault.jpg')"><div class="load">Yükleniyor…</div></div>
+  <div class="tap" aria-hidden="true"></div>
+  <div class="state">${IC.play}</div>
+  <div class="shade"></div>
+  <button class="muted">${IC.off}Sesi açmak için dokun</button>
+  <div class="info"><p class="ch">${esc(v.ch)}</p><p class="ti">${esc(v.ti)}</p>${v.tr?`<p class="tr">${esc(v.tr)}</p>`:''}</div>
+  <div class="rail">
+    <button class="rb snd" aria-label="Ses"><span class="b">${soundOn?IC.on:IC.off}</span>Ses</button>
+    <button class="rb fav${fav.has(v.id)?' on':''}" aria-label="Kaydet"><span class="b">${IC.heart}</span>Kaydet</button>
+    <a class="rb" href="https://www.youtube.com/shorts/${v.id}" target="_blank" rel="noopener" aria-label="YouTube'da aç"><span class="b">${IC.yt}</span>YouTube</a>
+  </div>
+  <div class="msg">Bu video burada oynatılamıyor, sıradakine geçiyorum.</div>
+</section>`;
+}
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)activate(e.target)}),{root:feed,threshold:.6});
+function more(){
+  if(queue.length<10)refill();
+  if(!queue.length){if(!shown.length)empty();return}
+  const b=queue.splice(0,10),s=shown.length;shown.push(...b);
+  feed.insertAdjacentHTML('beforeend',b.map((v,i)=>slide(v,s+i)).join(''));
+  feed.querySelectorAll('.slide:not([data-o])').forEach(el=>{el.dataset.o='1';io.observe(el)});
+}
+function empty(){
+  feed.innerHTML=`<section class="slide empty"><div><h2>Henüz kayıt yok</h2><p>Sevdiğin videoda kalbe dokun ya da videoya iki kez dokun, burada birikir.</p></div></section>`;
+}
+function rebuild(){
+  unmount();io.disconnect();queue=[];shown=[];cur=null;feed.innerHTML='';feed.scrollTop=0;more();
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));
+}
+function activate(el){
+  if(cur===el)return;
+  unmount();cur=el;clearTimeout(seenT);
+  const k=+el.dataset.k,v=shown[k];if(!v)return;
+  mount(el,v);
+  seenT=setTimeout(()=>{if(cur!==el)return;if(!seen.has(v.id)){seen.add(v.id);store.set('seen',[...seen])}
+    if(day.d!==dkey())day={d:dkey(),n:0};day.n++;store.set('day',day);count()},3000);
+  if(k>=shown.length-4)more();
+}
+
+/* ---------- oynatıcı ---------- */
+function mount(el,v){
+  if(!apiReady||!window.YT||!YT.Player)return;
+  const media=el.querySelector('.media'),ph=document.createElement('div');media.appendChild(ph);
+  const p=new YT.Player(ph,{
+    host:'https://www.youtube-nocookie.com',videoId:v.id,width:'100%',height:'100%',
+    playerVars:{autoplay:1,mute:soundOn?0:1,playsinline:1,controls:0,rel:0,loop:1,playlist:v.id,modestbranding:1,iv_load_policy:3,cc_load_policy:1,cc_lang_pref:'de',hl:'de',origin:location.origin},
+    events:{
+      onReady:e=>{if(p!==player)return;try{soundOn?e.target.unMute():e.target.mute();e.target.playVideo()}catch(x){}paintSound()},
+      onStateChange:e=>{if(p!==player)return;el.classList.toggle('paused',e.data===2);if(e.data===1){el.classList.add('playing');paintSound()}},
+      onError:()=>{if(p!==player)return;failed(el,v)}
+    }});
+  player=p;
+}
+function unmount(){
+  if(player){try{player.destroy()}catch(e){}player=null}
+  if(cur){cur.classList.remove('playing','paused');const m=cur.querySelector('.media');m&&m.querySelectorAll('iframe,div:not(.load)').forEach(x=>x.remove())}
+}
+function failed(el,v){
+  bad.add(v.id);store.set('bad',[...bad]);el.classList.add('err');
+  setTimeout(()=>{if(cur===el)feed.scrollBy({top:feed.clientHeight,behavior:'smooth'})},1300);
+}
+function paintSound(){
+  let muted=!soundOn;try{if(player&&player.isMuted)muted=player.isMuted()}catch(e){}
+  document.querySelectorAll('.slide').forEach(s=>{s.classList.toggle('mute',!soundOn);const b=s.querySelector('.snd .b');if(b)b.innerHTML=soundOn?IC.on:IC.off});
+  if(cur)cur.classList.toggle('mute',muted);
+}
+function setSound(on){
+  soundOn=on;try{if(player){on?player.unMute():player.mute();if(on)player.playVideo()}}catch(e){}paintSound();
+}
+function togglePlay(){
+  if(!player||!player.getPlayerState)return;
+  try{player.getPlayerState()===1?player.pauseVideo():player.playVideo()}catch(e){}
+}
+function setFav(el,v,force){
+  const on=force===undefined?!fav.has(v.id):force;on?fav.add(v.id):fav.delete(v.id);store.set('fav',[...fav]);
+  el.querySelector('.fav')?.classList.toggle('on',on);
+}
+
+/* ---------- dokunma ---------- */
+feed.addEventListener('click',e=>{
+  const el=e.target.closest('.slide');if(!el||el.dataset.k===undefined)return;
+  const v=shown[+el.dataset.k];
+  if(e.target.closest('.muted')){setSound(true);return}
+  if(e.target.closest('.snd')){setSound(!soundOn);return}
+  if(e.target.closest('.fav')){setFav(el,v);toast(fav.has(v.id)?'Kaydedildi':'Kayıttan çıkarıldı');return}
+  if(e.target.closest('.tap')){if(!soundOn){setSound(true);return}togglePlay()}
+});
+feed.addEventListener('dblclick',e=>{
+  if(!e.target.closest('.tap'))return;
+  const el=e.target.closest('.slide'),v=shown[+el.dataset.k];setFav(el,v,true);
+  el.insertAdjacentHTML('beforeend',`<div class="burst">${IC.heart.replace('<path','<path fill="currentColor"')}</div>`);
+  const b=el.querySelector('.burst:last-of-type');setTimeout(()=>b&&b.remove(),750);
+});
+addEventListener('keydown',e=>{
+  const h=feed.clientHeight;
+  if(['ArrowDown','PageDown','j'].includes(e.key)){e.preventDefault();feed.scrollBy({top:h,behavior:'smooth'})}
+  else if(['ArrowUp','PageUp','k'].includes(e.key)){e.preventDefault();feed.scrollBy({top:-h,behavior:'smooth'})}
+  else if(e.key===' '){e.preventDefault();togglePlay()}
+  else if(e.key==='m')setSound(!soundOn);
+});
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.v;rebuild()}));
+document.addEventListener('visibilitychange',()=>{try{if(document.hidden&&player)player.pauseVideo()}catch(e){}});
+let tt=0;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,1600)}
+
+/* ---------- YouTube API (isteğe bağlı otomatik liste) ---------- */
+const isoSec=d=>{const m=/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(d||'')||[];return (+m[1]||0)*3600+(+m[2]||0)*60+(+m[3]||0)};
+async function getJSON(u){const r=await fetch(u);if(!r.ok)throw new Error(r.status);return r.json()}
+async function fromApi(){
+  const key=C.youtubeApiKey;if(!key)return [];
+  const cache=store.get('api',null);if(cache&&Date.now()-cache.t<12*3600e3)return cache.v;
+  const base='https://www.googleapis.com/youtube/v3/',k='&key='+encodeURIComponent(key),out=[];
+  for(const h of C.channels||[]){
+    try{
+      const ch=await getJSON(base+'channels?part=contentDetails,snippet&forHandle='+encodeURIComponent(h)+k);
+      const it=ch.items&&ch.items[0];if(!it)continue;
+      const pl=await getJSON(base+'playlistItems?part=contentDetails&maxResults=50&playlistId='+it.contentDetails.relatedPlaylists.uploads+k);
+      const ids=(pl.items||[]).map(x=>x.contentDetails.videoId).filter(okId).join(',');if(!ids)continue;
+      const vs=await getJSON(base+'videos?part=contentDetails,snippet,status&id='+ids+k);
+      (vs.items||[]).forEach(x=>{if(x.status&&x.status.embeddable===false)return;if(isoSec(x.contentDetails.duration)>(C.maxShortSeconds||180))return;
+        out.push({id:x.id,ch:it.snippet.title,ti:x.snippet.title,tr:''})});
+    }catch(e){}
+  }
+  store.set('api',{t:Date.now(),v:out});return out;
+}
+
+window.onYouTubeIframeAPIReady=()=>{apiReady=true;if(cur&&player==null){const v=shown[+cur.dataset.k];v&&mount(cur,v)}};
+const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>toast('YouTube oynatıcısı yüklenemedi');document.head.appendChild(s);
+
+count();rebuild();
+fromApi().then(extra=>{const have=new Set(list.map(v=>v.id));extra.forEach(v=>{if(!have.has(v.id)){have.add(v.id);list.push(v)}})});
+}
+</script>
+</body>
+</html>
